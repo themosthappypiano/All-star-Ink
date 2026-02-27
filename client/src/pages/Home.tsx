@@ -75,8 +75,8 @@ export default function Home() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              // Portrait videos - 2 side by side with larger gap
-              <div className="w-full h-full flex gap-32 px-24">
+              // Portrait videos - 2 side by side with much larger gap
+              <div className="w-full h-full flex gap-48 px-32">
                 <div className="flex-1 h-full flex items-center justify-center">
                   <video
                     src={currentMediaIdx === 1 ? vid2 : vid4}
