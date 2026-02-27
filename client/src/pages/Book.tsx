@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertBookingRequestSchema } from "@shared/schema";
@@ -11,6 +11,11 @@ export default function Book() {
   const { mutate: createBooking, isPending } = useCreateBooking();
   const [isSuccess, setIsSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+
+  // Ensure page scrolls to top when component mounts
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const { register, handleSubmit, formState: { errors }, watch } = useForm<BookingInput>({
     resolver: zodResolver(insertBookingRequestSchema),

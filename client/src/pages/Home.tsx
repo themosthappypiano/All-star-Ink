@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { BrutalButton } from "@/components/BrutalButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import logoPng from "@assets/ChatGPT_Image_Feb_27,_2026,_10_03_34_AM_1772186621618.png";
 import vid1 from "@assets/allstarink__Instagram_photos_and_videos_1772186966431.mp4";
 import vid2 from "@assets/allstarink__Instagram_photos_and_videos(1)_1772186967847.mp4";
@@ -39,17 +40,24 @@ const BACKGROUND_MEDIA = [
 
 export default function Home() {
   const [currentMediaIdx, setCurrentMediaIdx] = useState(0);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentMediaIdx((prev) => {
-        if (prev === 0) return 1; // From wide video to first portrait pair
-        else if (prev === 1) return 2; // To second portrait pair  
-        else return 0; // Back to wide video
+        if (isMobile) {
+          // On mobile, cycle through all 4 videos individually
+          return (prev + 1) % 4;
+        } else {
+          // On desktop, use the original logic
+          if (prev === 0) return 1; // From wide video to first portrait pair
+          else if (prev === 1) return 2; // To second portrait pair  
+          else return 0; // Back to wide video
+        }
       });
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [isMobile]);
 
   return (
     <div className="flex flex-col">
@@ -64,10 +72,10 @@ export default function Home() {
             transition={{ duration: 1 }}
             className="absolute inset-0"
           >
-            {currentMediaIdx === 0 ? (
-              // Wide video - fullscreen
+{isMobile ? (
+              // Mobile: Show single video at a time, cycling through all 4
               <video
-                src={vid1}
+                src={[vid1, vid2, vid3, vid4][currentMediaIdx]}
                 autoPlay
                 muted
                 loop
@@ -75,29 +83,42 @@ export default function Home() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              // Portrait videos - 2 side by side with much larger gap
-              <div className="w-full h-full flex gap-48 px-32">
-                <div className="flex-1 h-full flex items-center justify-center">
-                  <video
-                    src={currentMediaIdx === 1 ? vid2 : vid4}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="h-full object-contain"
-                  />
+              // Desktop: Original layout
+              currentMediaIdx === 0 ? (
+                // Wide video - fullscreen
+                <video
+                  src={vid1}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                // Portrait videos - 2 side by side with much larger gap
+                <div className="w-full h-full flex gap-48 px-32">
+                  <div className="flex-1 h-full flex items-center justify-center">
+                    <video
+                      src={currentMediaIdx === 1 ? vid2 : vid4}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="h-full object-contain"
+                    />
+                  </div>
+                  <div className="flex-1 h-full flex items-center justify-center">
+                    <video
+                      src={currentMediaIdx === 1 ? vid3 : vid2}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="h-full object-contain"
+                    />
+                  </div>
                 </div>
-                <div className="flex-1 h-full flex items-center justify-center">
-                  <video
-                    src={currentMediaIdx === 1 ? vid3 : vid2}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    className="h-full object-contain"
-                  />
-                </div>
-              </div>
+              )
             )}
           </motion.div>
         </AnimatePresence>
@@ -114,7 +135,7 @@ export default function Home() {
             EAST HOUSTON
           </p>
           <div className="flex flex-col sm:flex-row gap-6 w-full sm:w-auto mb-6">
-            <Link href="/book">
+            <Link href="/book" onClick={() => window.scrollTo(0, 0)}>
               <BrutalButton size="lg" className="w-full sm:w-auto">BOOK A SESSION</BrutalButton>
             </Link>
             <Link href="/work">
