@@ -37,6 +37,26 @@ This document tracks all changes made to fix deployment issues on Render. Use th
 - `server/db.ts` - Added fallback DATABASE_URL logic
 - `render.yaml` - Added DATABASE_URL environment variable
 
+### Issue #2: Native Dependency Error (better-sqlite3)
+**Error:** 
+```
+Error: libnode.so.109: cannot open shared object file: No such file or directory
+    at Object..node (node:internal/modules/cjs/loader:1865:18)
+    ...
+  code: 'ERR_DLOPEN_FAILED'
+```
+
+**Root Cause:** `better-sqlite3` is a native dependency that needs to be compiled for the target platform, but it's being bundled into the server build.
+
+**Solution:** 
+1. Modified `script/build.ts` to ensure `better-sqlite3` is external and not bundled
+2. Updated `render.yaml` build command to properly handle native dependencies
+3. Changed build command to use `npm ci --production=false` to ensure all deps are installed
+
+**Files Changed:**
+- `script/build.ts` - Added explicit external handling for better-sqlite3
+- `render.yaml` - Updated build command
+
 ---
 
 ## Summary of Changes Made
@@ -44,6 +64,8 @@ This document tracks all changes made to fix deployment issues on Render. Use th
 1. Initial render.yaml configuration
 2. **Database Configuration Fix** - Added fallback DATABASE_URL handling in server/db.ts
 3. **Environment Variables** - Added DATABASE_URL to render.yaml
+4. **Native Dependencies Fix** - Ensured better-sqlite3 is external and properly compiled
+5. **Build Command Update** - Changed to npm ci --production=false for proper dependency handling
 
 ---
 

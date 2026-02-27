@@ -45,6 +45,11 @@ async function buildAll() {
     ...Object.keys(pkg.devDependencies || {}),
   ];
   const externals = allDeps.filter((dep) => !allowlist.includes(dep));
+  
+  // Always make better-sqlite3 external as it's a native dependency
+  if (!externals.includes("better-sqlite3")) {
+    externals.push("better-sqlite3");
+  }
 
   await esbuild({
     entryPoints: ["server/index.ts"],
