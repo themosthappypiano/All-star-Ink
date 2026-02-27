@@ -57,6 +57,23 @@ Error: libnode.so.109: cannot open shared object file: No such file or directory
 - `script/build.ts` - Added explicit external handling for better-sqlite3
 - `render.yaml` - Updated build command
 
+### Issue #2b: Persistent Native Dependency Issues (Alternative Solution)
+**Error:** Same `libnode.so.109: cannot open shared object file` error persisting despite external configuration.
+
+**Root Cause:** Native dependencies like `better-sqlite3` are difficult to handle consistently in serverless environments, especially on free tiers.
+
+**Solution:** 
+1. Created `server/storage-adapter.ts` - JSON-based storage fallback system
+2. Modified `server/db.ts` to gracefully fallback to JSON storage when SQLite fails
+3. Added comprehensive error handling with dynamic imports to catch native dependency failures
+4. Maintained database interface compatibility for existing code
+
+**Files Changed:**
+- `server/storage-adapter.ts` - New JSON storage adapter
+- `server/db.ts` - Added fallback database initialization
+- `script/build.ts` - Enhanced native dependency handling
+- `render.yaml` - Updated build command with native compilation flags
+
 ---
 
 ## Summary of Changes Made
@@ -66,6 +83,8 @@ Error: libnode.so.109: cannot open shared object file: No such file or directory
 3. **Environment Variables** - Added DATABASE_URL to render.yaml
 4. **Native Dependencies Fix** - Ensured better-sqlite3 is external and properly compiled
 5. **Build Command Update** - Changed to npm ci --production=false for proper dependency handling
+6. **Fallback Storage System** - Created JSON-based storage adapter for serverless compatibility
+7. **Graceful Error Handling** - Added comprehensive fallback system for database initialization
 
 ---
 
