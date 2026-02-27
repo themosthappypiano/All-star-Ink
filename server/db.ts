@@ -7,9 +7,8 @@ import * as schema from "@shared/schema";
 const { Pool } = pg;
 
 if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
+  process.env.DATABASE_URL = "file:./dev.db";
+  console.log("DATABASE_URL not set, using default SQLite database: ./dev.db");
 }
 
 const isLocal = process.env.DATABASE_URL.startsWith("file:");
